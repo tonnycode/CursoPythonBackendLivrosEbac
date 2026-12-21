@@ -1,8 +1,14 @@
 from fastapi import FastAPI, HTTPException 
+from pydantic import BaseModel
 
 app = FastAPI() 
 
 meus_livros = []
+
+class Livros(BaseModel):
+    nome: str
+    autor: str
+    ano: int
 
 @app.get('/livros')
 def get_livros():
@@ -11,32 +17,27 @@ def get_livros():
     else:
         return {'message': meus_livros}
 
+
 @app.post('/adciona')
-def post_livros(id: int, nome: str, autor: str, ano: int):
+def post_livros(id: int, livro = Livros):
     if id in meus_livros:
         raise HTTPException(status_code=400, detail='esse livro ja existe')
     else: 
-        meus_livros[id]  = {
-            'nome': nome, 
-            'autor': autor,
-            'ano': ano
-        }
+        meus_livros[id] = livro.dict()
+
         return {'message':'livro adcionado com sucesso'}
+
+    
 @app.put('/atualiza/{id}')
-def put_livros(id: int, nome: str, autor, str, ano: str):
+def put_livros(id: int, livro = Livros):
     meus_livrozinhos = meus_livros.get(id)
     if id not in meus_livrozinhos:
         raise HTTPException(status_code=404, detail='esse livro n foi encontrado')
     else:
-        if nome:
-            meus_livrozinhos["nome"] = nome
-        if autor:
-            meus_livrozinhos["autor"] = autor
-        if ano:
-            meus_livrozinhos["ano"] = ano
-
+        meus_livros = livro.dict()
         return {'message':'as informacoes do seu livro foram atualizadas'}
 
+    
 @app.delete('/deletar{id}')
 def delete_livro(id: int):
     if id not in meus_livros:
